@@ -180,7 +180,10 @@ export function Chatbot() {
   
     const FormComponent = ({ children }: { children: React.ReactNode }) => {
       const schema = currentStepConfig.inputType === 'checkbox' ? checkboxFormSchema : textFormSchema.extend({ value: currentStepConfig.zodSchema || z.string() });
-      const form = useForm({ resolver: zodResolver(schema) });
+      const form = useForm({
+        resolver: zodResolver(schema),
+        defaultValues: currentStepConfig.inputType === 'checkbox' ? { items: [] } : { value: '' },
+      });
       return <Form {...form}><form onSubmit={form.handleSubmit(handleFormSubmit)}>{children}</form></Form>;
     };
   
@@ -192,7 +195,7 @@ export function Chatbot() {
       case 'textarea':
         return <FormComponent><FormField name="value" render={({ field }) => <FormItem><FormControl><Textarea {...field} placeholder="Your email template..." rows={5} /></FormControl><FormMessage /><Button type="submit" className="mt-2">Confirm Template</Button></FormItem>} /></FormComponent>;
       case 'checkbox':
-        return <FormComponent><FormField name="items" defaultValue={[]} render={() => ( <FormItem> {dataToCollectItems.map(item => ( <FormField key={item.id} name="items" render={({ field }) => <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0"> <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => { return checked ? field.onChange([...(field.value || []), item.id]) : field.onChange(field.value?.filter(value => value !== item.id)); }} /> </FormControl><label className="font-normal">{item.label}</label> </FormItem>} />))} <FormMessage /><Button type="submit" className="mt-4">Confirm Selection</Button></FormItem>)} /></FormComponent>;
+        return <FormComponent><FormField name="items" render={() => ( <FormItem> {dataToCollectItems.map(item => ( <FormField key={item.id} name="items" render={({ field }) => <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0"> <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => { return checked ? field.onChange([...(field.value || []), item.id]) : field.onChange(field.value?.filter(value => value !== item.id)); }} /> </FormControl><label className="font-normal">{item.label}</label> </FormItem>} />))} <FormMessage /><Button type="submit" className="mt-4">Confirm Selection</Button></FormItem>)} /></FormComponent>;
       default: return null;
     }
   };
