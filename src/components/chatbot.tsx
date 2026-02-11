@@ -195,7 +195,46 @@ export function Chatbot() {
       case 'textarea':
         return <FormComponent><FormField name="value" render={({ field }) => <FormItem><FormControl><Textarea {...field} placeholder="Your email template..." rows={5} /></FormControl><FormMessage /><Button type="submit" className="mt-2">Confirm Template</Button></FormItem>} /></FormComponent>;
       case 'checkbox':
-        return <FormComponent><FormField name="items" render={() => ( <FormItem> {dataToCollectItems.map(item => ( <FormField key={item.id} name="items" render={({ field }) => <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0"> <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => { return checked ? field.onChange([...(field.value || []), item.id]) : field.onChange(field.value?.filter(value => value !== item.id)); }} /> </FormControl><FormLabel className="font-normal">{item.label}</FormLabel> </FormItem>} />))} <FormMessage /><Button type="submit" className="mt-4">Confirm Selection</Button></FormItem>)} /></FormComponent>;
+        return (
+          <FormComponent>
+            <FormField
+              name="items"
+              render={({ field }) => (
+                <FormItem>
+                  {dataToCollectItems.map((item) => (
+                    <FormItem
+                      key={item.id}
+                      className="flex flex-row items-start space-x-3 space-y-0"
+                    >
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value?.includes(item.id)}
+                          onCheckedChange={(checked) => {
+                            const currentValues = Array.isArray(field.value) ? field.value : [];
+                            return checked
+                              ? field.onChange([...currentValues, item.id])
+                              : field.onChange(
+                                  currentValues.filter(
+                                    (value) => value !== item.id
+                                  )
+                                );
+                          }}
+                        />
+                      </FormControl>
+                      <FormLabel className="font-normal">
+                        {item.label}
+                      </FormLabel>
+                    </FormItem>
+                  ))}
+                  <FormMessage />
+                  <Button type="submit" className="mt-4">
+                    Confirm Selection
+                  </Button>
+                </FormItem>
+              )}
+            />
+          </FormComponent>
+        );
       default: return null;
     }
   };
