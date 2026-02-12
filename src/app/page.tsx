@@ -147,8 +147,8 @@ export default function Home() {
                 <Image
                   src={mascot}
                   alt="Flioro Mascot"
-                  width={400}
-                  height={400}
+                  width={600}
+                  height={600}
                   priority
                   className="hover:animate-shake"
                 />
