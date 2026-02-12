@@ -150,6 +150,7 @@ export default function Home() {
                   width={400}
                   height={400}
                   priority
+                  className="hover:animate-shake"
                 />
               </div>
             </div>
