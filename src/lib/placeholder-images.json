@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "Abstract particles background",
-      "imageUrl": "https://images.unsplash.com/photo-1668242372382-9e6282c63578?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxM3x8cGFydGljbGVzfGVufDB8fHx8MTc3MDkwNzU5NXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "particles abstract"
+      "description": "Abstract colorful spheres background",
+      "imageUrl": "https://images.unsplash.com/photo-1605666805690-6852a6924d6b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiYWxsc3xlbnwwfHx8fDE3NzA5MDc3MTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spheres abstract"
     }
   ]
 }
