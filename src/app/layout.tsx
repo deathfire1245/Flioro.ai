@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'LeadFlow AI',
-  description: 'Minimalist, futuristic, clean, SaaS-style lead automation platform',
+  title: 'Flioro | AI-Powered Lead Generation & Outreach',
+  description: 'Flioro is an AI-powered platform for automated lead generation, client outreach, and daily email automation.',
 };
 
 export default function RootLayout({

@@ -51,7 +51,7 @@ const dataToCollectItems = [
 ];
 
 const steps = [
-  { id: 0, message: "Welcome to LeadFlow AI! I'll help you set up your automated lead generation. Shall we begin?", inputType: 'buttons', options: ['Yes, let\'s start'] },
+  { id: 0, message: "Welcome to Flioro! I'll help you set up your automated lead generation. Shall we begin?", inputType: 'buttons', options: ['Yes, let\'s start'] },
   { id: 1, message: "Great! What kind of clients or services are you looking for? (e.g., 'Roofing companies in California', 'Startups with recent funding')", inputType: 'text', configKey: 'clientType', zodSchema: z.string().min(3, "Please describe the clients you're looking for.") },
   { id: 2, message: 'Understood. What data do you want to collect from these leads?', inputType: 'checkbox', configKey: 'dataToCollect', zodSchema: z.array(z.string()).refine((value) => value.some((item) => item), { message: 'You have to select at least one item.' }) },
   { id: 3, message: 'Now, let\'s connect your tools. Which lead API do you use? (e.g., Apollo.io, ZoomInfo). You can enter a placeholder for now.', inputType: 'text', configKey: 'leadApi', zodSchema: z.string().min(2, "Please enter your lead API provider.") },
@@ -182,7 +182,7 @@ export function Chatbot() {
       const schema = currentStepConfig.inputType === 'checkbox' ? checkboxFormSchema.extend({ items: currentStepConfig.zodSchema || z.array(z.string()) }) : textFormSchema.extend({ value: currentStepConfig.zodSchema || z.string() });
       const form = useForm({
         resolver: zodResolver(schema),
-        defaultValues: currentStepConfig.inputType === 'checkbox' ? { items: [] } : { value: '' },
+        defaultValues: currentStepConfig.inputType === 'checkbox' ? { items: config.dataToCollect || [] } : { value: '' },
       });
       return <Form {...form}><form onSubmit={form.handleSubmit(handleFormSubmit)}>{children}</form></Form>;
     };
@@ -198,34 +198,40 @@ export function Chatbot() {
         return (
           <FormComponent>
             <FormField
+              control={(useForm().control)}
               name="items"
               render={({ field }) => (
                 <FormItem>
-                  {dataToCollectItems.map((item) => (
-                    <FormItem
-                      key={item.id}
-                      className="flex flex-row items-start space-x-3 space-y-0"
-                    >
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value?.includes(item.id)}
-                          onCheckedChange={(checked) => {
-                            const currentValues = Array.isArray(field.value) ? field.value : [];
-                            return checked
-                              ? field.onChange([...currentValues, item.id])
-                              : field.onChange(
-                                  currentValues.filter(
-                                    (value) => value !== item.id
-                                  )
-                                );
-                          }}
-                        />
-                      </FormControl>
-                      <FormLabel className="font-normal">
-                        {item.label}
-                      </FormLabel>
-                    </FormItem>
-                  ))}
+                  <div className="space-y-2">
+                    {dataToCollectItems.map((item) => (
+                      <FormField
+                        key={item.id}
+                        control={(useForm().control)}
+                        name="items"
+                        render={({ field: itemField  }) => {
+                          return (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                               <FormControl>
+                                <Checkbox
+                                  checked={(field.value || []).includes(item.id)}
+                                  onCheckedChange={(checked) => {
+                                    const currentValues = Array.isArray(field.value) ? field.value : [];
+                                    const newValues = checked
+                                      ? [...currentValues, item.id]
+                                      : currentValues.filter((value) => value !== item.id);
+                                    field.onChange(newValues);
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                {item.label}
+                              </FormLabel>
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    ))}
+                  </div>
                   <FormMessage />
                   <Button type="submit" className="mt-4">
                     Confirm Selection
