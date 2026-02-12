@@ -7,7 +7,6 @@ import Logo from '@/components/logo';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import mascotImage from './mascot.png';
 
 const features = [
   {
@@ -120,8 +119,8 @@ export default function Home() {
         {/* Hero Section */}
         <section id="hero" className="relative w-full py-20 md:py-32 lg:py-40">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-              <div className="flex flex-col items-start justify-center space-y-6">
+            <div className="grid gap-10 lg:gap-16">
+              <div className="flex flex-col items-center justify-center space-y-6 text-center">
                 <Badge variant="outline">Now in Public Beta</Badge>
                 <h1 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl/none">
                   AI-powered lead generation and client outreach automation
@@ -142,16 +141,6 @@ export default function Home() {
                     </Link>
                   </Button>
                 </div>
-              </div>
-              <div className="relative flex items-center justify-center p-8">
-                <Image
-                  src={mascotImage}
-                  alt="Flioro Mascot"
-                  width={600}
-                  height={400}
-                  className="mx-auto rounded-2xl object-cover shadow-2xl shadow-primary/10"
-                  priority
-                />
               </div>
             </div>
           </div>
