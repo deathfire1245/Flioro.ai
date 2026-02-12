@@ -92,18 +92,18 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center">
-          <div className="mr-auto flex">
+        <div className="container relative flex h-16 items-center justify-between">
+          <div className="flex">
             <Link href="/" className="mr-6 flex items-center space-x-2">
               <Logo />
             </Link>
           </div>
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium absolute left-1/2 -translate-x-1/2">
             <Link href="#features" className="transition-colors hover:text-primary">Features</Link>
             <Link href="#how-it-works" className="transition-colors hover:text-primary">How It Works</Link>
             <Link href="#pricing" className="transition-colors hover:text-primary">Pricing</Link>
           </nav>
-          <div className="flex flex-1 items-center justify-end space-x-2">
+          <div className="flex items-center justify-end space-x-2">
             <Button variant="ghost" asChild>
               <Link href="/login">Login</Link>
             </Button>
