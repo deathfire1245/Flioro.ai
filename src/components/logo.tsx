@@ -1,12 +1,11 @@
-import { Bot } from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import mascot from '@/app/mascot.png';
 
 export default function Logo({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center justify-center font-bold", className)}>
-      <div className="p-1.5 bg-primary rounded-md">
-        <Bot className="h-5 w-5 text-primary-foreground" />
-      </div>
+      <Image src={mascot} alt="Flioro mascot" width={28} height={28} />
       <span className="ml-2 font-headline text-xl text-foreground">Flioro</span>
     </div>
   );
