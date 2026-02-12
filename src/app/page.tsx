@@ -118,10 +118,10 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section id="hero" className="relative w-full py-20 md:py-32 lg:py-40">
+        <section id="hero" className="relative w-full py-16 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6">
             <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div className="flex flex-col items-start justify-center space-y-6 text-left">
+              <div className="flex flex-col items-start justify-center space-y-4 text-left">
                 <Badge variant="outline">Now in Public Beta</Badge>
                 <h1 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl/none">
                   AI-powered lead generation and client outreach automation
