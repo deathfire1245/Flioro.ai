@@ -202,7 +202,7 @@ export default function Home() {
                     {howItWorks.map((step, index) => (
                         <div 
                           key={step.step} 
-                          className="relative flex flex-col items-center text-center gap-4 opacity-0"
+                          className="relative z-10 flex flex-col items-center text-center gap-4 opacity-0"
                           style={{ animation: `fade-in-up 0.5s ease-out forwards ${0.2 + index * 0.2}s` }}
                         >
                             <div className="absolute -top-12 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg ring-8 ring-background">
