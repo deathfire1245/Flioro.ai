@@ -198,7 +198,6 @@ export function Chatbot() {
         return (
           <FormComponent>
             <FormField
-              control={(useForm().control)}
               name="items"
               render={({ field }) => (
                 <FormItem>
@@ -206,10 +205,8 @@ export function Chatbot() {
                     {dataToCollectItems.map((item) => (
                       <FormField
                         key={item.id}
-                        control={(useForm().control)}
                         name="items"
-                        render={({ field: itemField  }) => {
-                          return (
+                        render={() => (
                             <FormItem className="flex flex-row items-start space-x-3 space-y-0">
                                <FormControl>
                                 <Checkbox
@@ -228,7 +225,7 @@ export function Chatbot() {
                               </FormLabel>
                             </FormItem>
                           )
-                        }}
+                        }
                       />
                     ))}
                   </div>
