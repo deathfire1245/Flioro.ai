@@ -166,15 +166,17 @@ export default function Home() {
                     Flioro is packed with powerful features designed to put your growth on autopilot.
                 </p>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-12 py-12 lg:grid-cols-3">
+            <div className="mx-auto grid max-w-5xl items-stretch gap-8 py-12 lg:grid-cols-3">
               {features.map((feature) => (
-                <div key={feature.title} className="grid gap-4">
-                  <div className="flex items-center gap-4">
-                    {feature.icon}
-                    <h3 className="text-xl font-bold">{feature.title}</h3>
-                  </div>
-                  <p className="text-muted-foreground">{feature.description}</p>
-                </div>
+                <Card key={feature.title}>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center gap-4">
+                      {feature.icon}
+                      <h3 className="text-xl font-bold">{feature.title}</h3>
+                    </div>
+                    <p className="text-muted-foreground mt-4">{feature.description}</p>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
