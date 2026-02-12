@@ -318,7 +318,7 @@ export default function Home() {
                 <Link href="#" className="text-muted-foreground hover:text-primary">Terms</Link>
             </nav>
             <p className="text-sm text-muted-foreground">
-                © {new Date().getFullYear()} Flioro. All Rights Reserved.
+                © 2024 Flioro. All Rights Reserved.
             </p>
         </div>
       </footer>
