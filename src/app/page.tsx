@@ -118,7 +118,7 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section id="hero" className="relative w-full py-16 md:py-24 lg:py-32">
+        <section id="hero" className="relative w-full pt-0 pb-16 md:pb-24 lg:pb-32">
           <div className="container px-4 md:px-6">
             <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div className="flex flex-col items-start justify-center space-y-4 text-left">
