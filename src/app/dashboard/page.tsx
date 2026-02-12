@@ -1,16 +1,25 @@
-import { Chatbot } from '@/components/chatbot';
-import { redirect } from 'next/navigation';
+'use client';
+
+import { useState } from 'react';
+import { Chatbot, type Config } from '@/components/chatbot';
+import { MainDashboard } from '@/components/dashboard/main-dashboard';
 
 export default function DashboardPage() {
-  const user = true; // Replace with actual user authentication check
+  const [onboardingComplete, setOnboardingComplete] = useState(false);
+  const [dashboardConfig, setDashboardConfig] = useState<Config | null>(null);
 
-  if (!user) {
-    redirect('/login');
-  }
+  const handleOnboardingComplete = (config: Config) => {
+    setDashboardConfig(config);
+    setOnboardingComplete(true);
+  };
 
   return (
     <div className="container py-8">
-      <Chatbot />
+      {onboardingComplete && dashboardConfig ? (
+        <MainDashboard initialConfig={dashboardConfig} />
+      ) : (
+        <Chatbot onOnboardingComplete={handleOnboardingComplete} />
+      )}
     </div>
   );
 }

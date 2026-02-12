@@ -35,7 +35,7 @@ type Message = {
   isInput?: boolean;
 };
 
-type Config = {
+export type Config = {
   clientType?: string;
   dataToCollect: string[];
   leadApi?: string;
@@ -64,7 +64,7 @@ const steps = [
 const textFormSchema = z.object({ value: z.string() });
 const checkboxFormSchema = z.object({ items: z.array(z.string()) });
 
-export function Chatbot() {
+export function Chatbot({ onOnboardingComplete }: { onOnboardingComplete: (config: Config) => void }) {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   const [step, setStep] = useState(0);
@@ -72,6 +72,14 @@ export function Chatbot() {
   const [isTyping, setIsTyping] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const currentStepConfig = steps[step];
+  const schema = currentStepConfig?.inputType === 'checkbox' ? checkboxFormSchema.extend({ items: currentStepConfig.zodSchema || z.array(z.string()) }) : textFormSchema.extend({ value: currentStepConfig.zodSchema || z.string() });
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: currentStepConfig?.inputType === 'checkbox' ? { items: config.dataToCollect || [] } : { value: '' },
+  });
+
 
   useEffect(() => {
     if (messages.length === 0) {
@@ -98,11 +106,22 @@ export function Chatbot() {
   };
 
   const handleNextStep = (key: keyof Config, value: any) => {
-    setConfig(prev => ({ ...prev, [key]: value }));
+    const newConfig = { ...config, [key]: value };
+    setConfig(newConfig);
     const nextStep = step + 1;
     if (nextStep < steps.length) {
       setStep(nextStep);
-      addBotMessage(steps[nextStep].message, true);
+      const nextStepConfig = steps[nextStep];
+      addBotMessage(nextStepConfig.message, true);
+       // Reset form with new defaults/schema for the next step
+       const schema = nextStepConfig?.inputType === 'checkbox' ? checkboxFormSchema.extend({ items: nextStepConfig.zodSchema || z.array(z.string()) }) : textFormSchema.extend({ value: nextStepConfig.zodSchema || z.string() });
+       form.reset(
+        nextStepConfig?.inputType === 'checkbox' ? { items: newConfig.dataToCollect || [] } : { value: '' },
+        {
+          // @ts-ignore
+          resolver: zodResolver(schema),
+        }
+      );
     }
   };
   
@@ -154,14 +173,18 @@ export function Chatbot() {
       if (result.shouldConnectApis) {
         toast({
           title: '✅ Analysis Complete!',
-          description: 'Your workflow is ready to be activated. (Placeholder for API connection)',
+          description: 'Your workflow is ready. Loading your dashboard...',
         });
+        setTimeout(() => {
+          onOnboardingComplete(config);
+        }, 1500);
       } else {
         toast({
           title: '⚠️ More Info Needed',
           description: result.reason,
           variant: 'destructive',
         });
+        setIsProcessing(false);
       }
     } catch (error) {
       toast({
@@ -169,7 +192,6 @@ export function Chatbot() {
         description: 'Could not process the workflow request.',
         variant: 'destructive',
       });
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -178,25 +200,17 @@ export function Chatbot() {
     const currentStepConfig = steps[step];
     if (!currentStepConfig || currentStepConfig.inputType === 'summary') return null;
   
-    const FormComponent = ({ children }: { children: React.ReactNode }) => {
-      const schema = currentStepConfig.inputType === 'checkbox' ? checkboxFormSchema.extend({ items: currentStepConfig.zodSchema || z.array(z.string()) }) : textFormSchema.extend({ value: currentStepConfig.zodSchema || z.string() });
-      const form = useForm({
-        resolver: zodResolver(schema),
-        defaultValues: currentStepConfig.inputType === 'checkbox' ? { items: config.dataToCollect || [] } : { value: '' },
-      });
-      return <Form {...form}><form onSubmit={form.handleSubmit(handleFormSubmit)}>{children}</form></Form>;
-    };
-  
     switch (currentStepConfig.inputType) {
       case 'buttons':
         return <div className="flex gap-2 p-4 animate-message-in">{currentStepConfig.options?.map(opt => <Button key={opt} onClick={() => handleButtonSubmit(opt)}>{opt}</Button>)}</div>;
       case 'text':
-        return <FormComponent><FormField name="value" render={({ field }) => <FormItem className="relative"><FormControl><Input {...field} placeholder="Type your response..." className="pr-12" autoComplete="off" /></FormControl><Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"><Send className="h-4 w-4" /></Button></FormItem>} /></FormComponent>;
+        return <Form {...form}><form onSubmit={form.handleSubmit(handleFormSubmit)}><FormField name="value" render={({ field }) => <FormItem className="relative"><FormControl><Input {...field} placeholder="Type your response..." className="pr-12" autoComplete="off" /></FormControl><Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"><Send className="h-4 w-4" /></Button></FormItem>} /></form></Form>;
       case 'textarea':
-        return <FormComponent><FormField name="value" render={({ field }) => <FormItem><FormControl><Textarea {...field} placeholder="Your email template..." rows={5} /></FormControl><FormMessage /><Button type="submit" className="mt-2">Confirm Template</Button></FormItem>} /></FormComponent>;
+        return <Form {...form}><form onSubmit={form.handleSubmit(handleFormSubmit)}><FormField name="value" render={({ field }) => <FormItem><FormControl><Textarea {...field} placeholder="Your email template..." rows={5} /></FormControl><FormMessage /><Button type="submit" className="mt-2">Confirm Template</Button></FormItem>} /></form></Form>;
       case 'checkbox':
         return (
-          <FormComponent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)}>
             <FormField
               name="items"
               render={({ field }) => (
@@ -236,7 +250,8 @@ export function Chatbot() {
                 </FormItem>
               )}
             />
-          </FormComponent>
+            </form>
+          </Form>
         );
       default: return null;
     }
