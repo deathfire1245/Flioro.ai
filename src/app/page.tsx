@@ -119,7 +119,6 @@ export default function Home() {
       <main className="flex-1">
         {/* Hero Section */}
         <section id="hero" className="relative w-full py-20 md:py-32 lg:py-40">
-          <div className="absolute top-0 left-0 -z-10 h-full w-full bg-[radial-gradient(circle_400px_at_50%_300px,#f0f4ff_0%,#fff_100%)] dark:bg-[radial-gradient(circle_400px_at_50%_300px,#090d24_0%,#000_100%)]"></div>
           <div className="container px-4 md:px-6">
             <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
               <div className="flex flex-col items-start justify-center space-y-6">
