@@ -193,7 +193,7 @@ export default function Home() {
                         Our simple, AI-driven process makes setup a breeze.
                     </p>
                 </div>
-                <div className="mx-auto grid max-w-5xl gap-10 py-12 md:grid-cols-5">
+                <div className="mx-auto grid max-w-5xl gap-10 py-20 md:grid-cols-5">
                     {howItWorks.map((step) => (
                         <div 
                           key={step.step} 
