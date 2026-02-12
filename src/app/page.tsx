@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, BotMessageSquare, UsersRound, MailCheck, CircleDollarSign, LayoutDashboard, CalendarClock, Check, Star } from 'lucide-react';
+import mascot from './mascot.png';
 
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/logo';
@@ -121,6 +122,14 @@ export default function Home() {
           <div className="container px-4 md:px-6">
             <div className="grid gap-10 lg:gap-16">
               <div className="flex flex-col items-center justify-center space-y-6 text-center">
+                <Image
+                  src={mascot}
+                  alt="Flioro Mascot"
+                  width={200}
+                  height={200}
+                  priority
+                  className="mb-4"
+                />
                 <Badge variant="outline">Now in Public Beta</Badge>
                 <h1 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl/none">
                   AI-powered lead generation and client outreach automation
