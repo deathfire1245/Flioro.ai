@@ -170,11 +170,13 @@ export default function Home() {
               {features.map((feature) => (
                 <Card key={feature.title}>
                   <CardContent className="pt-6">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-start gap-4">
                       {feature.icon}
-                      <h3 className="text-xl font-bold">{feature.title}</h3>
+                      <div>
+                        <h3 className="text-xl font-bold">{feature.title}</h3>
+                        <p className="text-muted-foreground mt-2">{feature.description}</p>
+                      </div>
                     </div>
-                    <p className="text-muted-foreground mt-4">{feature.description}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -192,9 +194,17 @@ export default function Home() {
                     </p>
                 </div>
                 <div className="relative mx-auto grid max-w-5xl gap-10 py-20 md:grid-cols-5">
+                    {/* Base line */}
                     <div className="absolute top-1/2 left-0 w-full h-px -translate-y-1/2 bg-border hidden md:block" />
-                    {howItWorks.map((step) => (
-                        <div key={step.step} className="relative flex flex-col items-center text-center gap-4">
+                    {/* Animated line */}
+                    <div className="absolute top-1/2 left-0 w-full h-px -translate-y-1/2 bg-primary origin-left animate-line-grow hidden md:block" />
+
+                    {howItWorks.map((step, index) => (
+                        <div 
+                          key={step.step} 
+                          className="relative flex flex-col items-center text-center gap-4 opacity-0"
+                          style={{ animation: `fade-in-up 0.5s ease-out forwards ${0.2 + index * 0.2}s` }}
+                        >
                             <div className="absolute -top-12 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg ring-8 ring-background">
                                 {step.step}
                             </div>
