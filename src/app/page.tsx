@@ -4,10 +4,10 @@ import { ArrowRight, BotMessageSquare, UsersRound, MailCheck, CircleDollarSign, 
 
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/logo';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import mascotImage from './mascot.png';
 
 const features = [
   {
@@ -89,8 +89,6 @@ const testimonials = [
 
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
-
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -147,17 +145,14 @@ export default function Home() {
                 </div>
               </div>
               <div className="relative flex items-center justify-center p-8">
-                {heroImage && (
-                    <Image
-                      src={heroImage.imageUrl}
-                      alt={heroImage.description}
-                      width={600}
-                      height={400}
-                      className="mx-auto rounded-2xl object-cover shadow-2xl shadow-primary/10"
-                      data-ai-hint={heroImage.imageHint}
-                      priority
-                    />
-                 )}
+                <Image
+                  src={mascotImage}
+                  alt="Flioro Mascot"
+                  width={600}
+                  height={400}
+                  className="mx-auto rounded-2xl object-cover shadow-2xl shadow-primary/10"
+                  priority
+                />
               </div>
             </div>
           </div>
