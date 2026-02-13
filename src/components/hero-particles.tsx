@@ -143,7 +143,7 @@ const HeroParticles: React.FC<HeroParticlesProps> = ({ className, ...props }) =>
   return (
     <canvas
       ref={canvasRef}
-      className={cn('absolute inset-0 -z-10 w-full h-full', className)}
+      className={cn('absolute inset-0 w-full h-full', className)}
       {...props}
     />
   );
