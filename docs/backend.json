@@ -1,0 +1,47 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile in the system.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "subscriptionPlan": {
+          "type": "string",
+          "description": "The user's current subscription plan.",
+          "enum": ["free", "pro"]
+        },
+        "tokensRemaining": {
+          "type": "number",
+          "description": "The number of tokens the user has."
+        },
+        "isAutomationPaused": {
+          "type": "boolean",
+          "description": "A master switch to pause all automation for the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the user profile was created."
+        }
+      },
+      "required": ["email", "subscriptionPlan", "tokensRemaining", "isAutomationPaused", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores user profile information."
+    }
+  }
+}

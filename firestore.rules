@@ -1,0 +1,39 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+      
+      // Allow creation if the user is creating their own document
+      allow create: if isOwner(userId);
+
+      // Allow updates only if protected fields are unchanged
+      allow update: if isOwner(userId)
+                    && request.resource.data.tokensRemaining == resource.data.tokensRemaining
+                    && request.resource.data.subscriptionPlan == resource.data.subscriptionPlan;
+
+      // Rules for user sub-collections
+      match /workflows/{workflowId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /leads/{leadId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /batchRuns/{runId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /secrets/{secretName} {
+        // Only backend services should write secrets, client can read path
+        allow read: if isOwner(userId);
+        allow write: if false; 
+      }
+    }
+  }
+}

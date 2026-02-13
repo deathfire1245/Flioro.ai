@@ -1,17 +1,47 @@
+
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Link from 'next/link';
-import { LogOut, Menu } from 'lucide-react';
+import { LogOut, Menu, Loader } from 'lucide-react';
 import Image from 'next/image';
 import Sidebar from '@/components/dashboard/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import mascot from '@/app/mascot.png';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { getAuth, signOut } from 'firebase/auth';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { user, loading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+    router.push('/login');
+  };
+
+  if (loading || !user) {
+    return (
+      <div className="flex h-dvh w-full items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+  
   return (
     <div className="grid min-h-dvh w-full md:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr]">
       <div className="hidden border-r bg-background md:block">
@@ -33,18 +63,19 @@ export default function DashboardLayout({
           
           <div className="flex w-full items-center justify-end gap-4">
             <div className="flex items-center gap-2 rounded-md border bg-secondary px-3 py-1.5 text-sm font-medium">
-                <Image src={mascot} alt="Token" width={20} height={20} />
+                <Image src={mascot} alt="Token" width={24} height={24} />
                 <span className="font-semibold">180</span>
             </div>
             <Avatar>
-              <Image src="https://picsum.photos/seed/user-avatar/40/40" alt="User avatar" width={40} height={40} />
-              <AvatarFallback>U</AvatarFallback>
+              {user.photoURL ? (
+                <Image src={user.photoURL} alt="User avatar" width={40} height={40} />
+              ) : (
+                <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
+              )}
             </Avatar>
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/">
-                <LogOut className="h-4 w-4" />
-                <span className="sr-only">Logout</span>
-              </Link>
+            <Button variant="ghost" size="icon" onClick={handleLogout}>
+              <LogOut className="h-4 w-4" />
+              <span className="sr-only">Logout</span>
             </Button>
           </div>
         </header>
