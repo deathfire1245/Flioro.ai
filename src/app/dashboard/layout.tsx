@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Link from 'next/link';
-import { LogOut, Menu, Sparkles } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import Image from 'next/image';
 import Sidebar from '@/components/dashboard/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import mascot from '@/app/mascot.png';
 
 export default function DashboardLayout({
   children,
@@ -32,7 +33,7 @@ export default function DashboardLayout({
           
           <div className="flex w-full items-center justify-end gap-4">
             <div className="flex items-center gap-2 rounded-md border bg-secondary px-3 py-1.5 text-sm font-medium">
-                <Sparkles className="h-4 w-4 text-primary" />
+                <Image src={mascot} alt="Token" width={16} height={16} />
                 <span className="font-semibold">180</span>
             </div>
             <Avatar>
