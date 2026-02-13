@@ -1,39 +1,159 @@
-
+/**
+ * Core Philosophy:
+ * This ruleset implements a strict, hierarchical user-ownership model. All user-specific
+ * data is stored in subcollections under a top-level `/users/{userId}` path, ensuring that
+ * every piece of data is privately scoped to the user who created it.
+ *
+ * Data Structure:
+ * The data is organized hierarchically, starting with a top-level `/users` collection.
+ * Each document in this collection, identified by a user's authentication UID (`userId`),
+ * contains the user's profile. All other data, such as API integrations and automation
+ * workflows, are stored in subcollections within that user's specific document path
+ * (e.g., `/users/{userId}/leadApiIntegrations/{integrationId}`).
+ *
+ * Key Security Decisions:
+ * - Default Deny: All access is denied by default. Permissions are granted explicitly.
+ * - Strict Ownership: Users can only read, write, and list documents within their own
+ *   data tree (i.e., paths starting with `/users/{request.auth.uid}`).
+ * - No User Enumeration: Listing documents in the top-level `/users` collection is
+ *   explicitly disallowed to prevent malicious actors from discovering all user IDs.
+ * - Relational Integrity: On creation, documents must contain an ownership field (e.g., `id` or `userId`)
+ *   that matches the `userId` in the path. This field is enforced as immutable on updates to
+ *   prevent re-assigning ownership.
+ *
+ * Denormalization for Authorization:
+ * This ruleset relies on path-based authorization. The `userId` in the document path (e.g.,
+ * `/users/{userId}/...`) is the primary source of truth for ownership. This avoids costly `get()`
+ * calls to other documents for authorization checks, resulting in simpler and more performant rules.
+ * The internal `userId` or `id` field within a document is validated against the path to ensure data consistency.
+ *
+ * Structural Segregation:
+ * Not applicable in this model, as there is no mixed public/private data within any single collection.
+ * The entire data structure is segregated by user at the highest level.
+ */
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
     }
 
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * A robust check for update/delete operations, ensuring the user is the owner
+     * AND that the document they are trying to modify actually exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates required authorization fields for a new UserProfile document.
+     * Ensures the document's internal ID matches the document ID in the path.
+     */
+    function hasValidUserProfileData_Create(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Enforces immutability of the ownership ID field on a UserProfile update.
+     */
+    function isUserProfileDataImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates required authorization fields for a new document in a user subcollection.
+     * Ensures the document's internal userId field matches the owner's ID from the path.
+     */
+    function hasValidSubcollectionData_Create(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces immutability of the ownership userId field on a subcollection document update.
+     */
+    function isSubcollectionDataImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents. Each user has one profile document.
+     * @path /users/{userId}
+     * @allow (create) - A newly authenticated user creating their own profile document.
+     * @deny (list) - Any user attempting to list all documents in the `/users` collection.
+     * @principle Restricts access to a user's own data tree and allows self-creation of a root profile.
+     */
     match /users/{userId} {
-      allow read, delete: if isOwner(userId);
-      
-      // Allow creation if the user is creating their own document
-      allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Disallow user enumeration for security
+      allow create: if isOwner(userId) && hasValidUserProfileData_Create(userId);
+      allow update: if isExistingOwner(userId) && isUserProfileDataImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
 
-      // Allow updates only if protected fields are unchanged
-      allow update: if isOwner(userId)
-                    && request.resource.data.tokensRemaining == resource.data.tokensRemaining
-                    && request.resource.data.subscriptionPlan == resource.data.subscriptionPlan;
+    /**
+     * @description Secures user-specific lead generation API integration configurations.
+     * @path /users/{userId}/leadApiIntegrations/{leadApiIntegrationId}
+     * @allow (create) - An authenticated user adding a new API integration for themselves.
+     * @deny (get) - An authenticated user trying to read another user's API integration details.
+     * @principle Enforces document ownership for all operations within a private user subcollection.
+     */
+    match /users/{userId}/leadApiIntegrations/{leadApiIntegrationId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && hasValidSubcollectionData_Create(userId);
+      allow update: if isExistingOwner(userId) && isSubcollectionDataImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
 
-      // Rules for user sub-collections
-      match /workflows/{workflowId} {
-        allow read, write: if isOwner(userId);
-      }
-      match /leads/{leadId} {
-        allow read, write: if isOwner(userId);
-      }
-      match /batchRuns/{runId} {
-        allow read, write: if isOwner(userId);
-      }
-      match /secrets/{secretName} {
-        // Only backend services should write secrets, client can read path
-        allow read: if isOwner(userId);
-        allow write: if false; 
-      }
+    /**
+     * @description Secures user-specific email sending API integration configurations.
+     * @path /users/{userId}/emailApiIntegrations/{emailApiIntegrationId}
+     * @allow (list) - An authenticated user listing their own email API integrations.
+     * @deny (update) - User 'A' trying to modify an email integration belonging to user 'B'.
+     * @principle Enforces document ownership for all operations within a private user subcollection.
+     */
+    match /users/{userId}/emailApiIntegrations/{emailApiIntegrationId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && hasValidSubcollectionData_Create(userId);
+      allow update: if isExistingOwner(userId) && isSubcollectionDataImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures user-defined lead automation workflow configurations.
+     * @path /users/{userId}/leadAutomationWorkflows/{leadAutomationWorkflowId}
+     * @allow (delete) - An authenticated user deleting one of their own automation workflows.
+     * @deny (create) - An unauthenticated user attempting to create a workflow.
+     * @principle Enforces document ownership for all operations within a private user subcollection.
+     */
+    match /users/{userId}/leadAutomationWorkflows/{leadAutomationWorkflowId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && hasValidSubcollectionData_Create(userId);
+      allow update: if isExistingOwner(userId) && isSubcollectionDataImmutable();
+      allow delete: if isExistingOwner(userId);
     }
   }
 }

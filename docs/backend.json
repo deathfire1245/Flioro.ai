@@ -1,47 +1,323 @@
-
 {
   "entities": {
     "UserProfile": {
-      "title": "User Profile",
-      "description": "Represents a user's profile in the system.",
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
       "type": "object",
+      "description": "Represents a user's profile information within the LeadFlow AI application, linked to an external authentication system. This entity tracks essential user data without storing sensitive authentication credentials.",
       "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity, typically correlating with the external authentication system's user ID."
+        },
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "The user's email address."
+          "description": "The user's email address, used for communication and identification.",
+          "format": "email"
         },
-        "subscriptionPlan": {
+        "displayName": {
           "type": "string",
-          "description": "The user's current subscription plan.",
-          "enum": ["free", "pro"]
-        },
-        "tokensRemaining": {
-          "type": "number",
-          "description": "The number of tokens the user has."
-        },
-        "isAutomationPaused": {
-          "type": "boolean",
-          "description": "A master switch to pause all automation for the user."
+          "description": "A user-friendly name for display purposes, potentially sourced from the authentication system or customizable by the user."
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time",
-          "description": "The timestamp when the user profile was created."
+          "description": "Timestamp indicating when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was last updated.",
+          "format": "date-time"
         }
       },
-      "required": ["email", "subscriptionPlan", "tokensRemaining", "isAutomationPaused", "createdAt"]
+      "required": [
+        "id",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeadApiIntegration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LeadApiIntegration",
+      "type": "object",
+      "description": "Stores the configuration and credentials for a user's third-party lead generation API integration, enabling the LeadFlow AI application to retrieve lead data from external sources.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LeadApiIntegration entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this API integration. (Relationship: UserProfile 1:N LeadApiIntegration)"
+        },
+        "name": {
+          "type": "string",
+          "description": "A user-defined name for this specific lead API integration (e.g., 'My ZoomInfo Connector')."
+        },
+        "apiType": {
+          "type": "string",
+          "description": "The type or provider of the lead API (e.g., 'ZoomInfo', 'Apollo.io', 'Custom CRM')."
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "The API key or token required to authenticate with the lead API. (Note: In a production environment, this should be securely encrypted/stored in a secrets manager)."
+        },
+        "configurationDetails": {
+          "type": "string",
+          "description": "A JSON string storing additional, API-specific configuration parameters (e.g., region, specific endpoints, custom fields mapping)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the API integration was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the API integration was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "apiType",
+        "apiKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailApiIntegration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EmailApiIntegration",
+      "type": "object",
+      "description": "Stores the configuration and credentials for a user's third-party email sending API integration, which LeadFlow AI uses to conduct outreach campaigns.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EmailApiIntegration entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this API integration. (Relationship: UserProfile 1:N EmailApiIntegration)"
+        },
+        "name": {
+          "type": "string",
+          "description": "A user-defined name for this specific email API integration (e.g., 'My SendGrid Setup')."
+        },
+        "apiType": {
+          "type": "string",
+          "description": "The type or provider of the email API (e.g., 'SendGrid', 'Mailgun', 'SES', 'SMTP')."
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "The API key or token required to authenticate with the email API. (Note: In a production environment, this should be securely encrypted/stored in a secrets manager)."
+        },
+        "senderEmail": {
+          "type": "string",
+          "description": "The default 'From' email address to be used for sending emails through this integration.",
+          "format": "email"
+        },
+        "configurationDetails": {
+          "type": "string",
+          "description": "A JSON string storing additional, API-specific configuration parameters (e.g., domain verification status, webhook settings, region)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the API integration was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the API integration was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "apiType",
+        "apiKey",
+        "senderEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeadAutomationWorkflow": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LeadAutomationWorkflow",
+      "type": "object",
+      "description": "Defines a complete lead automation workflow, configured by the user through the chatbot interface to specify lead targeting, data requirements, and integrated APIs for execution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LeadAutomationWorkflow entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this automation workflow. (Relationship: UserProfile 1:N LeadAutomationWorkflow)"
+        },
+        "name": {
+          "type": "string",
+          "description": "A user-defined, descriptive name for the automation workflow (e.g., 'Tech Startup Cold Outreach Campaign Q3')."
+        },
+        "description": {
+          "type": "string",
+          "description": "An optional detailed description of the workflow's purpose, target audience, or strategy."
+        },
+        "targetClientTypes": {
+          "type": "array",
+          "description": "An array of strings describing the types of clients or services the user wants to target (e.g., 'Tech Startups', 'SaaS Companies', 'Local Businesses').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dataPointsRequired": {
+          "type": "array",
+          "description": "An array of strings specifying the lead data points to be retrieved (e.g., 'email', 'website', 'phone', 'companyName').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "leadApiIntegrationId": {
+          "type": "string",
+          "description": "Reference to the LeadApiIntegration chosen for this workflow to source leads. (Relationship: LeadApiIntegration 1:N LeadAutomationWorkflow)"
+        },
+        "emailApiIntegrationId": {
+          "type": "string",
+          "description": "Reference to the EmailApiIntegration chosen for sending outreach emails in this workflow. (Relationship: EmailApiIntegration 1:N LeadAutomationWorkflow)"
+        },
+        "emailTemplateContent": {
+          "type": "string",
+          "description": "The full content of the email template (can be plain text or HTML) used for outreach in this workflow."
+        },
+        "dailyEmailLimit": {
+          "type": "number",
+          "description": "The maximum number of emails allowed to be sent daily by this workflow."
+        },
+        "dailyEmailTime": {
+          "type": "string",
+          "description": "The preferred time of day (e.g., '09:00', or a full date-time if timezone-specific) to initiate daily email sending for this workflow. (Format: HH:MM or date-time)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current operational status of the workflow (e.g., 'draft', 'active', 'paused', 'completed')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the automation workflow was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the automation workflow was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "targetClientTypes",
+        "dataPointsRequired",
+        "leadApiIntegrationId",
+        "emailApiIntegrationId",
+        "emailTemplateContent",
+        "dailyEmailLimit",
+        "dailyEmailTime",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "auth": {
-    "providers": ["google.com", "password"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/UserProfile"
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profile information. The document ID (`{userId}`) for each UserProfile directly corresponds to the Firebase Authentication UID, ensuring path-based ownership. All user-specific data is nested under this path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching their Firebase Authentication UID. Used for path-based ownership and authorization."
+            }
+          ]
+        }
       },
-      "description": "Stores user profile information."
-    }
+      {
+        "path": "/users/{userId}/leadApiIntegrations/{leadApiIntegrationId}",
+        "definition": {
+          "entityName": "LeadApiIntegration",
+          "schema": {
+            "$ref": "#/backend/entities/LeadApiIntegration"
+          },
+          "description": "Stores configurations for a user's third-party lead generation API integrations. This collection is a subcollection of a specific user, ensuring direct ownership. Includes denormalized 'userId' in the path for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the owner user, inherited from the parent path."
+            },
+            {
+              "name": "leadApiIntegrationId",
+              "description": "The unique ID for a specific lead API integration."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/emailApiIntegrations/{emailApiIntegrationId}",
+        "definition": {
+          "entityName": "EmailApiIntegration",
+          "schema": {
+            "$ref": "#/backend/entities/EmailApiIntegration"
+          },
+          "description": "Stores configurations for a user's third-party email sending API integrations. This collection is a subcollection of a specific user, ensuring direct ownership. Includes denormalized 'userId' in the path for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the owner user, inherited from the parent path."
+            },
+            {
+              "name": "emailApiIntegrationId",
+              "description": "The unique ID for a specific email API integration."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/leadAutomationWorkflows/{leadAutomationWorkflowId}",
+        "definition": {
+          "entityName": "LeadAutomationWorkflow",
+          "schema": {
+            "$ref": "#/backend/entities/LeadAutomationWorkflow"
+          },
+          "description": "Defines user-configured lead automation workflows. This collection is a subcollection of a specific user, ensuring direct ownership. Includes denormalized 'userId' in the path for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the owner user, inherited from the parent path."
+            },
+            {
+              "name": "leadAutomationWorkflowId",
+              "description": "The unique ID for a specific lead automation workflow."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure prioritizes strong authorization independence and secure list operations (QAPs) by leveraging hierarchical, path-based ownership. All user-specific data (UserProfile, LeadApiIntegration, EmailApiIntegration, and LeadAutomationWorkflow) are nested under a top-level `/users/{userId}` collection. This design ensures that every document implicitly carries its ownership information within its path. For example, a LeadApiIntegration document will reside at `/users/{userId}/leadApiIntegrations/{leadApiIntegrationId}`.\n\n**Authorization Independence (CRITICAL) & QAPs:**\n\n1.  **Path-Based Ownership:** By placing user-owned entities as subcollections of `/users/{userId}`, the `userId` wildcard in the path directly corresponds to `request.auth.uid`. This eliminates the need for security rules to perform `get()` calls to a parent `UserProfile` document to determine ownership. Each document's access can be evaluated solely based on the `userId` in its direct path and the authenticated user's UID. This is crucial for atomic operations (like creating a user and their initial settings in a single batch) as it removes dependencies on other documents' existence or attributes.\n\n2.  **Denormalization for Authorization:** While the `userId` field is present in `LeadApiIntegration`, `EmailApiIntegration`, and `LeadAutomationWorkflow` documents, the primary authorization context is provided by the parent `userId` in the path. This `userId` in the path serves as the denormalized authorization context, directly tying access to the authenticated user.\n\n3.  **Secure List Operations (QAPs):** This hierarchical structure inherently supports Query-As-Permissions (QAPs). When a user queries for their `LeadApiIntegration`s, the query would be scoped to `/users/{request.auth.uid}/leadApiIntegrations`. The Firestore security rules can then simply `allow list: if request.auth.uid == userId;` for the `/users/{userId}/leadApiIntegrations/{leadApiIntegrationId}` path. This ensures that a user can only list documents within their own `/users/{userId}` segment, preventing accidental or malicious access to other users' data. The rules do not need to filter results, as the query itself is constrained by the authenticated user's ID in the path, thus enabling efficient and secure `list` operations.\n\nThis structure adheres to the core principles by making authorization explicit in the path, simplifying security rules, and ensuring scalability and debuggability."
   }
 }
