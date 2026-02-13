@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import HeroParticles from '@/components/hero-particles';
+import PricingCards from '@/components/pricing-cards';
 
 const features = [
   {
@@ -221,57 +222,7 @@ export default function Home() {
                         Choose the plan that's right for you. Cancel anytime.
                     </p>
                 </div>
-                <div className="mx-auto grid max-w-5xl items-center gap-8 py-12 lg:grid-cols-3 lg:gap-12">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Free</CardTitle>
-                            <CardDescription>Get a feel for the platform, on us.</CardDescription>
-                            <div className="text-4xl font-bold pt-4">$0 <span className="text-lg font-normal text-muted-foreground">/ month</span></div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <ul className="space-y-2 text-muted-foreground">
-                                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> 200 setup tokens</li>
-                                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> 50 emails/day</li>
-                            </ul>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full" variant="outline" asChild><Link href="/signup">Get Started</Link></Button>
-                        </CardFooter>
-                    </Card>
-                    <Card className="border-primary shadow-2xl">
-                        <CardHeader>
-                            <CardTitle>Pro</CardTitle>
-                            <CardDescription>For power users and growing teams.</CardDescription>
-                            <div className="text-4xl font-bold pt-4">$49 <span className="text-lg font-normal text-muted-foreground">/ month</span></div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <ul className="space-y-2 text-muted-foreground">
-                                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> 2,000 monthly tokens</li>
-                                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> 500 emails/day</li>
-                                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> Advanced analytics</li>
-                                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> Priority support</li>
-                            </ul>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full" asChild><Link href="/signup">Choose Pro</Link></Button>
-                        </CardFooter>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Token Pack</CardTitle>
-                            <CardDescription>Need more? Top up your tokens anytime.</CardDescription>
-                            <div className="text-4xl font-bold pt-4">$10 <span className="text-lg font-normal text-muted-foreground">/ 1000 tokens</span></div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <p className="text-muted-foreground">
-                                Flexible, one-time purchase to fuel your automation needs without a subscription.
-                            </p>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full" variant="outline" asChild><Link href="/signup">Buy Tokens</Link></Button>
-                        </CardFooter>
-                    </Card>
-                </div>
+                <PricingCards />
             </div>
         </section>
 
