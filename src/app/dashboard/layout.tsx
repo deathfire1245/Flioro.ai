@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Link from 'next/link';
-import { LogOut, Menu } from 'lucide-react';
+import { LogOut, Menu, Sparkles } from 'lucide-react';
 import Image from 'next/image';
 import Sidebar from '@/components/dashboard/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -31,6 +31,10 @@ export default function DashboardLayout({
           </Sheet>
           
           <div className="flex w-full items-center justify-end gap-4">
+            <div className="flex items-center gap-2 rounded-md border bg-secondary px-3 py-1.5 text-sm font-medium">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span className="font-semibold">180</span>
+            </div>
             <Avatar>
               <Image src="https://picsum.photos/seed/user-avatar/40/40" alt="User avatar" width={40} height={40} />
               <AvatarFallback>U</AvatarFallback>
