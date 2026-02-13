@@ -33,6 +33,8 @@
     --ring: 222.2 84% 4.9%;
 
     --radius: 0.5rem;
+
+    --ai-glow: 240 80% 70%;
   }
  
   .dark {
@@ -55,6 +57,7 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+    --ai-glow: 240 80% 70%;
   }
 }
 
@@ -65,4 +68,48 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+@keyframes hero-bg-pan {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+@keyframes hero-glow-pulse {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.5; }
+}
+
+.hero-animated-bg {
+  background-color: hsl(var(--background));
+  overflow: hidden;
+}
+
+.hero-animated-bg::before,
+.hero-animated-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+}
+
+.hero-animated-bg::before {
+  background-image:
+    linear-gradient(45deg, hsl(var(--ai-glow) / 0.2) 1px, transparent 0),
+    linear-gradient(-45deg, hsl(var(--ai-glow) / 0.2) 1px, transparent 0),
+    radial-gradient(circle at 20% 30%, hsl(var(--ai-glow)) 2px, transparent 0),
+    radial-gradient(circle at 80% 10%, hsl(var(--ai-glow)) 2px, transparent 0),
+    radial-gradient(circle at 50% 70%, hsl(var(--ai-glow)) 3px, transparent 0),
+    radial-gradient(circle at 10% 80%, hsl(var(--ai-glow)) 2px, transparent 0),
+    radial-gradient(circle at 90% 60%, hsl(var(--ai-glow)) 2px, transparent 0);
+  
+  background-size: 100px 100px, 100px 100px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  animation: hero-bg-pan 45s linear infinite;
+}
+
+.hero-animated-bg::after {
+  background-image: 
+    radial-gradient(ellipse at 10% 10%, hsl(var(--ai-glow) / 0.5) 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 90%, hsl(var(--ai-glow) / 0.5) 0%, transparent 40%);
+  animation: hero-glow-pulse 8s ease-in-out infinite alternate;
 }
