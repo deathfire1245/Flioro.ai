@@ -33,7 +33,7 @@ export default function DashboardLayout({
           
           <div className="flex w-full items-center justify-end gap-4">
             <div className="flex items-center gap-2 rounded-md border bg-secondary px-3 py-1.5 text-sm font-medium">
-                <Image src={mascot} alt="Token" width={16} height={16} />
+                <Image src={mascot} alt="Token" width={20} height={20} />
                 <span className="font-semibold">180</span>
             </div>
             <Avatar>
