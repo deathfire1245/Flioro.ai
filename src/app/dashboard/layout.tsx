@@ -1,9 +1,10 @@
-import Logo from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Link from 'next/link';
-import { LogOut } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import Image from 'next/image';
+import Sidebar from '@/components/dashboard/sidebar';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 export default function DashboardLayout({
   children,
@@ -11,11 +12,25 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-dvh bg-background">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center">
-          <Logo />
-          <div className="flex flex-1 items-center justify-end space-x-4">
+    <div className="grid min-h-dvh w-full md:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr]">
+      <div className="hidden border-r bg-background md:block">
+        <Sidebar />
+      </div>
+      <div className="flex flex-col">
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="shrink-0 md:hidden">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle navigation menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex flex-col p-0">
+                <Sidebar />
+            </SheetContent>
+          </Sheet>
+          
+          <div className="flex w-full items-center justify-end gap-4">
             <Avatar>
               <Image src="https://picsum.photos/seed/user-avatar/40/40" alt="User avatar" width={40} height={40} />
               <AvatarFallback>U</AvatarFallback>
@@ -27,9 +42,9 @@ export default function DashboardLayout({
               </Link>
             </Button>
           </div>
-        </div>
-      </header>
-      <main className="flex-1">{children}</main>
+        </header>
+        <main className="flex-1 overflow-auto p-4 md:p-8">{children}</main>
+      </div>
     </div>
   );
 }
