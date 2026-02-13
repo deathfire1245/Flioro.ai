@@ -170,7 +170,7 @@ export default function Home() {
             </div>
             <div className="mx-auto grid max-w-5xl items-stretch gap-8 py-12 lg:grid-cols-3">
               {features.map((feature) => (
-                <Card key={feature.title}>
+                <Card key={feature.title} className="transition-all duration-300 hover:shadow-xl hover:ring-2 hover:ring-primary active:scale-[0.98]">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-4">
                       {feature.icon}
