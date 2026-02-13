@@ -39,14 +39,21 @@ import { useToast } from '@/hooks/use-toast';
 import { type Config } from '@/components/chatbot';
 
 const settingsSchema = z.object({
-  clientType: z.string().min(3, "Please describe the clients you're looking for."),
+  location: z.string().min(2, 'Location is required.'),
+  niche: z.string().min(2, 'Niche/Industry is required.'),
+  filters: z.string().optional(),
   dataToCollect: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: 'You have to select at least one item.',
   }),
-  leadApi: z.string().min(2, 'Please enter your lead API provider.'),
-  emailApi: z.string().min(2, 'Please enter your email API provider.'),
-  emailTemplate: z.string().min(10, 'Your email template seems a bit short.'),
-  dailyLimit: z.string().min(5, 'Please specify a limit and time.'),
+  leadApiKey: z.string().min(5, 'A valid API key is required.'),
+  emailApiKey: z.string().min(5, 'A valid API key is required.'),
+  emailTemplate: z.string().min(20, 'Your email template seems a bit short.').refine(
+    (val) => val.includes('{{name}}') && val.includes('{{company}}'),
+    'Template must include {{name}} and {{company}} placeholders.'
+  ),
+  dailyLimit: z.coerce.number().min(1, 'Daily limit must be at least 1.'),
+  sendTime: z.string().min(1, 'Send time is required.'),
+  timezone: z.string().min(2, 'Timezone is required.'),
 });
 
 const dataToCollectItems = [
@@ -168,14 +175,42 @@ export function MainDashboard({ initialConfig }: { initialConfig: Config }) {
               <CardContent className="space-y-6">
                 <FormField
                   control={form.control}
-                  name="clientType"
+                  name="location"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Client / Service Type</FormLabel>
+                      <FormLabel>Location</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., 'Roofing companies in California'" {...field} />
+                        <Input placeholder="e.g., California, USA" {...field} />
                       </FormControl>
-                      <FormDescription>The type of leads you want to find.</FormDescription>
+                      <FormDescription>The target location for your leads.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="niche"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Niche / Industry</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Roofing companies, SaaS startups" {...field} />
+                      </FormControl>
+                      <FormDescription>The target industry for your leads.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="filters"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Additional Filters (optional)</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="e.g., companies with over 50 employees" {...field} />
+                      </FormControl>
+                      <FormDescription>Any other criteria to filter leads.</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -191,6 +226,7 @@ export function MainDashboard({ initialConfig }: { initialConfig: Config }) {
                                 Select the data points you want to collect from leads.
                             </FormDescription>
                         </div>
+                        <div className="space-y-2">
                         {dataToCollectItems.map((item) => (
                             <FormField
                             key={item.id}
@@ -224,38 +260,41 @@ export function MainDashboard({ initialConfig }: { initialConfig: Config }) {
                             }}
                             />
                         ))}
+                        </div>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
-                <FormField
-                  control={form.control}
-                  name="leadApi"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Lead API</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Apollo.io" {...field} />
-                      </FormControl>
-                      <FormDescription>Your lead generation service provider.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="emailApi"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email API</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., SendGrid" {...field} />
-                      </FormControl>
-                      <FormDescription>Your email sending service provider.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="leadApiKey"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Lead API Key</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder="••••••••••••••••" {...field} />
+                        </FormControl>
+                        <FormDescription>Your lead generation service provider.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="emailApiKey"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email API Key</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder="••••••••••••••••" {...field} />
+                        </FormControl>
+                        <FormDescription>Your email sending service provider.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                  <FormField
                   control={form.control}
                   name="emailTemplate"
@@ -270,20 +309,47 @@ export function MainDashboard({ initialConfig }: { initialConfig: Config }) {
                     </FormItem>
                   )}
                 />
-                 <FormField
-                  control={form.control}
-                  name="dailyLimit"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Daily Schedule</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., '100 emails per day at 9 AM PST'" {...field} />
-                      </FormControl>
-                      <FormDescription>Set your daily email limit and sending time.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="dailyLimit"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Daily Email Limit</FormLabel>
+                        <FormControl>
+                          <Input type="number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="sendTime"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Send Time</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 09:00 AM" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="timezone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Timezone</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., PST" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                 </div>
               </CardContent>
               <CardFooter>
                 <Button type="submit">Save Changes</Button>

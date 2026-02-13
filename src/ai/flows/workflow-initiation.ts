@@ -37,22 +37,25 @@ const prompt = ai.definePrompt({
   name: 'workflowInitiationPrompt',
   input: {schema: WorkflowInitiationInputSchema},
   output: {schema: WorkflowInitiationOutputSchema},
-  prompt: `You are an AI assistant monitoring a conversation between a user and a lead automation platform.
+  prompt: `You are an AI assistant monitoring a guided setup workflow for a lead automation platform.
 
-  Your task is to determine when the user has provided enough information to connect to the lead and email APIs.
+  Your task is to verify that the user has provided all necessary information to connect the lead and email APIs and start the workflow.
 
-  Consider the following conversation state:
+  Consider the following configuration data provided by the user:
   {{{conversationState}}}
 
-  Based on the conversation, determine if the user has provided the following information:
-  - The type of clients/services they want.
-  - The data they want from leads (emails, websites, phones).
-  - Placeholder lead API information.
-  - Placeholder email API information.
-  - An email template.
-  - A daily email limit and time.
+  Based on this data, ensure that all of the following fields have been provided and are not empty/placeholders:
+  - Client Location
+  - Client Niche
+  - Data to collect
+  - Lead API Key
+  - Email API Key
+  - Email Template
+  - Daily Limit
+  - Send Time
+  - Timezone
 
-  If the user has provided all of the above information, then set shouldConnectApis to true and provide a reason why. Otherwise, set shouldConnectApis to false and explain what information is still missing.
+  If the user has provided all of the above information, then set shouldConnectApis to true and provide a reason. Otherwise, set shouldConnectApis to false and explain what information is still missing.
 
   If the apiReadySignal is true, then shouldConnectApis should also be true.
   `, config: {
