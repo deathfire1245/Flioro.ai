@@ -4,7 +4,7 @@ import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
 
-import { FirebaseProvider, FirebaseClientProvider, useFirebase, useFirebaseApp, useAuth, useFirestore } from './provider';
+import { FirebaseProvider, useFirebase, useFirebaseApp, useAuth, useFirestore } from './provider';
 import { useUser } from './auth/use-user';
 
 type FirebaseInstances = {
@@ -31,7 +31,6 @@ export const initializeFirebase = (): FirebaseInstances => {
 
 export {
   FirebaseProvider,
-  FirebaseClientProvider,
   useUser,
   useFirebase,
   useFirebaseApp,
