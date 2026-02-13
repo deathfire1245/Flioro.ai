@@ -2,10 +2,11 @@
 // TODO: Replace the following with your app's Firebase project configuration
 // See: https://firebase.google.com/docs/web/learn-more#config-object
 export const firebaseConfig = {
-  apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.appspot.com",
-  messagingSenderId: "your-sender-id",
-  appId: "1:your-sender-id:web:your-app-id",
+  projectId: "studio-562355393-f98e0",
+  appId: "1:875626164587:web:257b7e5409e59b3c039c2e",
+  apiKey: "AIzaSyCr6uZNC_Ed8jIlAKmQG9lHrh-pcx3vUMo",
+  authDomain: "studio-562355393-f98e0.firebaseapp.com",
+  measurementId: "",
+  messagingSenderId: "875626164587"
 };
+
