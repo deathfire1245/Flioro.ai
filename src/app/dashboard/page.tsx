@@ -7,14 +7,28 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Mail, Users, Clock } from 'lucide-react';
+import { Sparkles, Mail, Users, Clock, Info, Workflow } from 'lucide-react';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+
 
 export default function DashboardPage() {
   return (
     <div className="space-y-8">
-       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">Here's an overview of your automation.</p>
+       <div className="flex items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-muted-foreground">Here's an overview of your automation.</p>
+        </div>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger>
+                    <Info className="h-4 w-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Emails are sent in one daily batch per workflow.</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
        </div>
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
@@ -33,30 +47,28 @@ export default function DashboardPage() {
               <Mail className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">24 / 50</div>
-               <p className="text-xs text-muted-foreground">Daily limit</p>
+              <div className="text-2xl font-bold">27 / 50</div>
+               <p className="text-xs text-muted-foreground">Across all workflows</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Leads Collected</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Workflows Active</CardTitle>
+              <Workflow className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">320</div>
-              <p className="text-xs text-muted-foreground">Across all workflows</p>
+              <div className="text-2xl font-bold">1 / 2</div>
+              <p className="text-xs text-muted-foreground">Total workflows</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Automation Status</CardTitle>
-              <Badge>Active</Badge>
+              <CardTitle className="text-sm font-medium">Next Scheduled Run</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-               <div className="flex items-center text-sm text-muted-foreground">
-                <Clock className="mr-2 h-4 w-4" />
-                Next run: Tomorrow at 9:00 AM PST
-               </div>
+                <div className="text-2xl font-bold">9:00 AM PST</div>
+                <p className="text-xs text-muted-foreground">"Roofing Companies..."</p>
             </CardContent>
           </Card>
         </div>

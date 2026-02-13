@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { MoreVertical, Pencil, Trash2, Play, Pause } from 'lucide-react';
+import { MoreVertical, Pencil, Trash2, Play, Pause, ShieldCheck } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 const workflows = [
@@ -10,8 +10,10 @@ const workflows = [
     niche: 'Roofing Companies',
     location: 'California',
     data: ['Emails', 'Website'],
-    dailyLimit: 100,
+    dailyLimit: 27,
     status: 'Active',
+    sendTime: '09:00',
+    timezone: 'PST',
   },
   {
     title: 'SaaS Startups - New York',
@@ -20,6 +22,8 @@ const workflows = [
     data: ['Emails', 'Phone'],
     dailyLimit: 50,
     status: 'Paused',
+    sendTime: '10:30',
+    timezone: 'EST',
   },
 ];
 
@@ -28,7 +32,7 @@ export default function WorkflowsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Workflows</h1>
-        <p className="text-muted-foreground">Manage your automated lead generation workflows.</p>
+        <p className="text-muted-foreground">Manage your automated lead generation workflows. Each workflow runs once daily.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="flex flex-col">
@@ -58,13 +62,27 @@ export default function WorkflowsPage() {
                       {flow.data.map(d => <Badge key={d} variant="outline">{d}</Badge>)}
                   </div>
                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div>
+                        <h4 className="text-sm font-semibold">Daily Limit</h4>
+                        <p className="text-muted-foreground">{flow.dailyLimit} emails</p>
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-semibold">Send Time</h4>
+                        <p className="text-muted-foreground">{flow.sendTime} {flow.timezone}</p>
+                    </div>
+                </div>
                <div>
-                  <h4 className="text-sm font-semibold">Daily Limit</h4>
-                  <p className="text-muted-foreground">{flow.dailyLimit} emails/day</p>
+                  <h4 className="text-sm font-semibold">Token Usage</h4>
+                  <p className="text-muted-foreground">Max {Math.ceil(flow.dailyLimit / 3)} tokens per run</p>
+               </div>
+               <div className="flex items-center gap-2 text-sm text-muted-foreground border-t pt-4">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  <span>Duplicate protection enabled</span>
                </div>
             </CardContent>
-            <CardFooter className="flex justify-between">
-              <Button variant="outline"><Pencil className="mr-2 h-4 w-4" /> Edit</Button>
+            <CardFooter className="flex justify-between items-center">
+                <Button variant="outline"><Pencil className="mr-2 h-4 w-4" /> Edit</Button>
               
               <DropdownMenu>
                   <DropdownMenuTrigger asChild>

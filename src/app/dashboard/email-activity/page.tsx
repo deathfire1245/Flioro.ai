@@ -5,14 +5,26 @@ import {
     CardHeader,
     CardTitle,
   } from '@/components/ui/card';
-  import { Badge } from '@/components/ui/badge';
-  import { Button } from '@/components/ui/button';
 
-  const activities = [
-    { name: 'John Doe', status: 'Delivered', time: '2 minutes ago' },
-    { name: 'Lisa Ray', status: 'Scheduled', time: 'in 3 hours' },
-    { name: 'Mark Cuban', status: 'Failed', time: '1 hour ago' },
-    { name: 'Sam Wilson', status: 'Delivered', time: '5 hours ago' },
+  const batchRuns = [
+    { 
+      workflowTitle: 'Roofing Companies - California', 
+      time: 'Today at 9:00 AM PST', 
+      emailsSent: 27, 
+      tokensDeducted: 9 
+    },
+    { 
+      workflowTitle: 'SaaS Startups - New York', 
+      time: 'Yesterday at 10:30 AM EST', 
+      emailsSent: 0, 
+      tokensDeducted: 0
+    },
+     { 
+      workflowTitle: 'Roofing Companies - California', 
+      time: 'Yesterday at 9:00 AM PST', 
+      emailsSent: 24, 
+      tokensDeducted: 8
+    },
   ];
 
   export default function EmailActivityPage() {
@@ -20,27 +32,30 @@ import {
       <div className="space-y-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Email Activity</h1>
-          <p className="text-muted-foreground">Track the status of your outreach emails.</p>
+          <p className="text-muted-foreground">Track your daily batch email runs.</p>
         </div>
         <Card>
             <CardHeader>
-                <CardTitle>Activity Log</CardTitle>
-                <CardDescription>A list of recent email events.</CardDescription>
+                <CardTitle>Batch Run Log</CardTitle>
+                <CardDescription>A list of recent automated email batches.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    {activities.map((activity, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
-                            <p>
-                                Email {activity.status === 'Scheduled' ? 'to' : ''} <strong>{activity.name}</strong> was {activity.status.toLowerCase()}.
-                            </p>
-                            <div className="flex items-center gap-4">
-                               <span className="text-sm text-muted-foreground">{activity.time}</span>
-                               <Badge variant={
-                                   activity.status === 'Delivered' ? 'default' :
-                                   activity.status === 'Scheduled' ? 'secondary' : 'destructive'
-                               }>{activity.status}</Badge>
-                               <Button variant="outline" size="sm">View Template</Button>
+                    {batchRuns.map((run, index) => (
+                        <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-lg gap-4">
+                            <div>
+                                <p className="font-semibold">{run.workflowTitle}</p>
+                                <p className="text-sm text-muted-foreground">{run.time}</p>
+                            </div>
+                            <div className="flex items-center gap-6 text-sm">
+                                <div className="text-center">
+                                    <p className="font-bold text-lg">{run.emailsSent}</p>
+                                    <p className="text-muted-foreground">Emails Sent</p>
+                                </div>
+                                <div className="text-center">
+                                    <p className="font-bold text-lg">{run.tokensDeducted}</p>
+                                    <p className="text-muted-foreground">Tokens Used</p>
+                                </div>
                             </div>
                         </div>
                     ))}
