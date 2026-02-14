@@ -22,9 +22,10 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useToast } from '@/hooks/use-toast';
-import { createWorkflow, updateWorkflow, deleteWorkflow } from '@/lib/firestore/workflows';
 import type { WorkflowData } from '@/lib/schemas/workflow-schema';
 import { WorkflowForm } from '@/components/dashboard/workflow-form';
+import type { z } from 'zod';
+import { workflowSchema, workflowUpdateSchema } from '@/lib/schemas/workflow-schema';
 
 type WorkflowDocument = WorkflowData & {
   status: 'Active' | 'Paused' | 'Error';
@@ -43,12 +44,26 @@ export default function WorkflowsPage() {
   const { data: workflows, isLoading } = useCollection<WorkflowDocument>(workflowsQuery);
 
   const handleCreate = async (data: WorkflowData) => {
-    if (!user || !db) return;
+    if (!user) return;
     try {
-      await createWorkflow(db, user.uid, data);
+      const token = await user.getIdToken();
+      const response = await fetch('/api/workflows', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create workflow');
+      }
+
       toast({
         title: 'Workflow Created!',
-        description: 'Your new workflow has been saved.',
+        description: 'Your new workflow has been saved. (Backend not implemented yet)',
       });
     } catch (error: any) {
       toast({
@@ -60,12 +75,26 @@ export default function WorkflowsPage() {
   };
 
   const handleUpdate = async (workflowId: string, data: Partial<WorkflowData>) => {
-    if (!user || !db) return;
+    if (!user) return;
     try {
-      await updateWorkflow(db, user.uid, workflowId, data);
+      const token = await user.getIdToken();
+      const response = await fetch(`/api/workflows/${workflowId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update workflow');
+      }
+
       toast({
         title: 'Workflow Updated!',
-        description: 'Your changes have been saved.',
+        description: 'Your changes have been saved. (Backend not implemented yet)',
       });
     } catch (error: any) {
       toast({
@@ -77,12 +106,24 @@ export default function WorkflowsPage() {
   };
 
   const handleDelete = async (workflowId: string) => {
-    if (!user || !db) return;
+    if (!user) return;
     try {
-      await deleteWorkflow(db, user.uid, workflowId);
+      const token = await user.getIdToken();
+      const response = await fetch(`/api/workflows/${workflowId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete workflow');
+      }
+
       toast({
         title: 'Workflow Deleted',
-        description: 'The workflow has been successfully deleted.',
+        description: 'The workflow has been successfully deleted. (Backend not implemented yet)',
       });
     } catch (error: any) {
       toast({
