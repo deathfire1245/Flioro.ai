@@ -1,8 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useUser, useFirestore, useAuth } from '@/firebase';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore } from '@/firebase';
+import { doc, getDoc, updateDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore';
 import { Chatbot, type Config as OnboardingConfig } from '@/components/chatbot';
 import { Loader } from 'lucide-react';
 import { useEffect } from 'react';
@@ -12,7 +12,6 @@ export default function OnboardingPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const db = useFirestore();
-  const auth = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -36,15 +35,36 @@ export default function OnboardingPage() {
     if (!user || !db) return;
 
     const userDocRef = doc(db, 'users', user.uid);
+    const workflowsColRef = collection(db, 'users', user.uid, 'leadAutomationWorkflows');
+    const timestamp = serverTimestamp();
+
+    const newWorkflowData = {
+        userId: user.uid,
+        name: `${config.niche} - ${config.location}`,
+        description: config.filters || `Automated workflow for ${config.niche} in ${config.location}.`,
+        targetClientTypes: [config.niche],
+        dataPointsRequired: config.dataToCollect,
+        emailTemplateContent: config.emailTemplate,
+        dailyEmailLimit: config.dailyLimit,
+        dailyEmailTime: `${config.sendTime} ${config.timezone}`,
+        status: 'Paused',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+
     try {
+      // 1. Create the first workflow from onboarding data
+      await addDoc(workflowsColRef, newWorkflowData);
+
+      // 2. Mark onboarding as complete for the user
       await updateDoc(userDocRef, {
         onboardingComplete: true,
-        updatedAt: serverTimestamp(),
+        updatedAt: timestamp,
       });
-      // In a real app, you'd create the first workflow here with the 'config' data.
+
       toast({
         title: 'Onboarding Complete!',
-        description: 'Redirecting you to the dashboard...',
+        description: "We've saved your first workflow. Redirecting you to the dashboard...",
       });
       router.push('/dashboard');
     } catch (error) {
