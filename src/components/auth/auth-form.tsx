@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -67,19 +68,11 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
   });
 
   useEffect(() => {
-    // This effect will run on initial load if the user is already logged in.
-    if (!userLoading && user && db) {
-      const userDocRef = doc(db, 'users', user.uid);
-      getDoc(userDocRef).then((docSnap) => {
-        if (docSnap.exists() && docSnap.data().onboardingComplete) {
-          router.push('/dashboard');
-        } else {
-          // New user from a previous session, or existing user who hasn't finished onboarding
-          router.push('/onboarding');
-        }
-      });
+    // If user is already logged in from a previous session, redirect them to the dashboard.
+    if (!userLoading && user) {
+      router.push('/dashboard');
     }
-  }, [user, userLoading, db, router]);
+  }, [user, userLoading, router]);
 
   const createUserProfileDocument = async (user: User) => {
     if (!db) return;
@@ -123,14 +116,12 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
     const userDoc = await getDoc(userDocRef);
 
     if (!userDoc.exists()) {
+      // This is a new user (first time sign-in, e.g., with Google)
       await createUserProfileDocument(user);
       router.push('/onboarding');
     } else {
-      if (userDoc.data()?.onboardingComplete) {
-        router.push('/dashboard');
-      } else {
-        router.push('/onboarding');
-      }
+      // This is an existing user logging in.
+      router.push('/dashboard');
     }
   };
   

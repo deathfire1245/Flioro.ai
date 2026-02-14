@@ -9,11 +9,10 @@ import Image from 'next/image';
 import Sidebar from '@/components/dashboard/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import mascot from '@/app/mascot.png';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { getAuth, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
 
 export default function DashboardLayout({
   children,
@@ -22,30 +21,13 @@ export default function DashboardLayout({
 }) {
   const { user, isUserLoading: loading } = useUser();
   const router = useRouter();
-  const db = useFirestore();
 
   useEffect(() => {
-    if (loading || !db) return; // Wait for user and db to be available
-
-    if (!user) {
+    // Redirect to login if user is not loaded or not authenticated.
+    if (!loading && !user) {
       router.push('/login');
-      return;
     }
-
-    // Check for onboarding completion
-    const userDocRef = doc(db, 'users', user.uid);
-    getDoc(userDocRef).then((docSnap) => {
-      if (docSnap.exists()) {
-        if (!docSnap.data().onboardingComplete) {
-          router.push('/onboarding');
-        }
-      } else {
-        // This case can happen if DB write fails after signup.
-        // Log out the user to force a clean login/signup flow.
-        signOut(getAuth());
-      }
-    });
-  }, [user, loading, db, router]);
+  }, [user, loading, router]);
 
   const handleLogout = async () => {
     const auth = getAuth();
