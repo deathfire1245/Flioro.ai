@@ -168,85 +168,77 @@
       ]
     },
     "LeadAutomationWorkflow": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LeadAutomationWorkflow",
+      "title": "Lead Automation Workflow",
       "type": "object",
-      "description": "Defines a complete lead automation workflow, configured by the user through the chatbot interface to specify lead targeting, data requirements, and integrated APIs for execution.",
+      "description": "Defines a complete lead automation workflow, configured by the user to specify lead targeting, data requirements, and execution schedule.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LeadAutomationWorkflow entity."
-        },
         "userId": {
           "type": "string",
-          "description": "Reference to the UserProfile who owns this automation workflow. (Relationship: UserProfile 1:N LeadAutomationWorkflow)"
+          "description": "Reference to the UserProfile who owns this automation workflow."
         },
-        "name": {
+        "niche": {
           "type": "string",
-          "description": "A user-defined, descriptive name for the automation workflow (e.g., 'Tech Startup Cold Outreach Campaign Q3')."
+          "description": "The target industry or client niche for lead generation."
         },
-        "description": {
+        "location": {
           "type": "string",
-          "description": "An optional detailed description of the workflow's purpose, target audience, or strategy."
+          "description": "The geographical location to target for leads."
         },
-        "targetClientTypes": {
+        "dataToCollect": {
           "type": "array",
-          "description": "An array of strings describing the types of clients or services the user wants to target (e.g., 'Tech Startups', 'SaaS Companies', 'Local Businesses').",
-          "items": {
-            "type": "string"
-          }
+          "description": "An array of strings specifying the lead data points to be retrieved.",
+          "items": { "type": "string" }
         },
-        "dataPointsRequired": {
-          "type": "array",
-          "description": "An array of strings specifying the lead data points to be retrieved (e.g., 'email', 'website', 'phone', 'companyName').",
-          "items": {
-            "type": "string"
-          }
-        },
-        "leadApiIntegrationId": {
+        "emailTemplate": {
           "type": "string",
-          "description": "Reference to the LeadApiIntegration chosen for this workflow to source leads. (Relationship: LeadApiIntegration 1:N LeadAutomationWorkflow)"
+          "description": "The content of the email template used for outreach."
         },
-        "emailApiIntegrationId": {
-          "type": "string",
-          "description": "Reference to the EmailApiIntegration chosen for sending outreach emails in this workflow. (Relationship: EmailApiIntegration 1:N LeadAutomationWorkflow)"
-        },
-        "emailTemplateContent": {
-          "type": "string",
-          "description": "The full content of the email template (can be plain text or HTML) used for outreach in this workflow."
-        },
-        "dailyEmailLimit": {
+        "dailyLimit": {
           "type": "number",
           "description": "The maximum number of emails allowed to be sent daily by this workflow."
         },
-        "dailyEmailTime": {
+        "sendTime": {
           "type": "string",
-          "description": "The preferred time of day (e.g., '09:00', or a full date-time if timezone-specific) to initiate daily email sending for this workflow. (Format: HH:MM or date-time)."
+          "description": "The preferred time of day (HH:mm format) to initiate daily email sending."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "The IANA timezone for the scheduled send time."
         },
         "status": {
           "type": "string",
-          "description": "The current operational status of the workflow (e.g., 'draft', 'active', 'paused', 'completed')."
+          "enum": ["Active", "Paused", "Error"],
+          "description": "The current operational status of the workflow."
+        },
+        "lastRunTimestamp": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Timestamp of when the workflow last ran. Null if never run."
+        },
+        "lastRunStatus": {
+            "type": ["string", "null"],
+            "description": "The status of the last execution (e.g., 'Success', 'Failed'). Null if never run."
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the automation workflow was created.",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Timestamp when the workflow was created."
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the automation workflow was last updated.",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Timestamp when the workflow was last updated."
         }
       },
       "required": [
-        "id",
         "userId",
-        "name",
-        "targetClientTypes",
-        "dataPointsRequired",
-        "emailTemplateContent",
-        "dailyEmailLimit",
-        "dailyEmailTime",
+        "niche",
+        "location",
+        "dataToCollect",
+        "emailTemplate",
+        "dailyLimit",
+        "sendTime",
+        "timezone",
         "status",
         "createdAt",
         "updatedAt"
@@ -256,7 +248,8 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
