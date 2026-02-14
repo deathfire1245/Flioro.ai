@@ -53,9 +53,9 @@ type AuthFormProps = {
 export function AuthForm({ isSignup = false }: AuthFormProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, loading: userLoading } = useUser();
-  const { auth } = useAuth();
-  const { db } = useFirestore();
+  const { user, isUserLoading: userLoading } = useUser();
+  const auth = useAuth();
+  const db = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
