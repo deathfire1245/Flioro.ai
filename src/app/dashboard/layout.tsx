@@ -9,10 +9,11 @@ import Image from 'next/image';
 import Sidebar from '@/components/dashboard/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import mascot from '@/app/mascot.png';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { getAuth, signOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 export default function DashboardLayout({
   children,
@@ -21,12 +22,30 @@ export default function DashboardLayout({
 }) {
   const { user, isUserLoading: loading } = useUser();
   const router = useRouter();
+  const db = useFirestore();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading || !db) return; // Wait for user and db to be available
+
+    if (!user) {
       router.push('/login');
+      return;
     }
-  }, [user, loading, router]);
+
+    // Check for onboarding completion
+    const userDocRef = doc(db, 'users', user.uid);
+    getDoc(userDocRef).then((docSnap) => {
+      if (docSnap.exists()) {
+        if (!docSnap.data().onboardingComplete) {
+          router.push('/onboarding');
+        }
+      } else {
+        // This case can happen if DB write fails after signup.
+        // Log out the user to force a clean login/signup flow.
+        signOut(getAuth());
+      }
+    });
+  }, [user, loading, db, router]);
 
   const handleLogout = async () => {
     const auth = getAuth();

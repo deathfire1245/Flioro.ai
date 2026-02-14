@@ -67,10 +67,19 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
   });
 
   useEffect(() => {
-    if (!userLoading && user) {
-      router.push("/dashboard");
+    // This effect will run on initial load if the user is already logged in.
+    if (!userLoading && user && db) {
+      const userDocRef = doc(db, 'users', user.uid);
+      getDoc(userDocRef).then((docSnap) => {
+        if (docSnap.exists() && docSnap.data().onboardingComplete) {
+          router.push('/dashboard');
+        } else {
+          // New user from a previous session, or existing user who hasn't finished onboarding
+          router.push('/onboarding');
+        }
+      });
     }
-  }, [user, userLoading, router]);
+  }, [user, userLoading, db, router]);
 
   const createUserProfileDocument = async (user: User) => {
     if (!db) return;
@@ -79,14 +88,19 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
 
     if (!userDoc.exists()) {
       try {
-        const { email } = user;
-        const createdAt = serverTimestamp();
+        const { email, displayName, photoURL } = user;
+        const timestamp = serverTimestamp();
         await setDoc(userDocRef, {
+          id: user.uid,
           email,
+          displayName: displayName || email?.split('@')[0] || 'User',
+          photoURL: photoURL || '',
           subscriptionPlan: 'free',
-          tokensRemaining: 0,
+          tokensRemaining: 200,
           isAutomationPaused: false,
-          createdAt,
+          onboardingComplete: false,
+          createdAt: timestamp,
+          updatedAt: timestamp,
         });
       } catch (error) {
         console.error("Error creating user document:", error);
@@ -99,6 +113,27 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
     }
   };
 
+  const handleAuthSuccess = async (user: User) => {
+    if (!db) {
+      toast({ variant: 'destructive', title: 'Database service not available.' });
+      setIsSubmitting(false);
+      return;
+    }
+    const userDocRef = doc(db, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (!userDoc.exists()) {
+      await createUserProfileDocument(user);
+      router.push('/onboarding');
+    } else {
+      if (userDoc.data()?.onboardingComplete) {
+        router.push('/dashboard');
+      } else {
+        router.push('/onboarding');
+      }
+    }
+  };
+  
   const handleAuthError = (error: any) => {
     let title = "An error occurred";
     let description = "Please try again.";
@@ -137,13 +172,15 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
     
     setIsSubmitting(true);
     try {
+      let userCredential;
       if (isSignup) {
-        const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
         await createUserProfileDocument(userCredential.user);
+        router.push('/onboarding');
       } else {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
+        userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+        await handleAuthSuccess(userCredential.user);
       }
-      router.push("/dashboard");
     } catch (error: any) {
       handleAuthError(error);
     } finally {
@@ -160,8 +197,7 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      await createUserProfileDocument(result.user);
-      router.push('/dashboard');
+      await handleAuthSuccess(result.user);
     } catch (error: any) {
       handleAuthError(error);
     } finally {
@@ -169,13 +205,21 @@ export function AuthForm({ isSignup = false }: AuthFormProps) {
     }
   };
   
-  if (userLoading || user) {
+  // Updated loading state to prevent flash of content
+  if (userLoading) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <Loader className="h-8 w-8 animate-spin" />
       </div>
     );
   }
+
+  // If user is already logged in, the useEffect above will handle redirection.
+  // This prevents the form from rendering unnecessarily.
+  if (user) {
+    return null;
+  }
+
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">

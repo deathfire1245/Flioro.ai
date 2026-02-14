@@ -71,11 +71,17 @@ service cloud.firestore {
     }
 
     /**
-     * Enforces immutability of the ownership ID field on a UserProfile update.
+     * Enforces immutability of protected/server-managed fields on a UserProfile update.
+     * Users cannot change their own ID, email, creation date, subscription, or token balance.
      */
     function isUserProfileDataImmutable() {
-      return request.resource.data.id == resource.data.id;
+      return request.resource.data.id == resource.data.id &&
+             request.resource.data.email == resource.data.email &&
+             request.resource.data.createdAt == resource.data.createdAt &&
+             request.resource.data.subscriptionPlan == resource.data.subscriptionPlan &&
+             request.resource.data.tokensRemaining == resource.data.tokensRemaining;
     }
+
 
     /**
      * Validates required authorization fields for a new document in a user subcollection.

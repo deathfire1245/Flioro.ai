@@ -19,6 +19,27 @@
           "type": "string",
           "description": "A user-friendly name for display purposes, potentially sourced from the authentication system or customizable by the user."
         },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile picture."
+        },
+        "onboardingComplete": {
+            "type": "boolean",
+            "description": "Flag to indicate if the user has completed the onboarding process."
+        },
+        "subscriptionPlan": {
+            "type": "string",
+            "enum": ["free", "pro"],
+            "description": "The user's current subscription plan."
+        },
+        "tokensRemaining": {
+            "type": "number",
+            "description": "The number of tokens the user has available."
+        },
+        "isAutomationPaused": {
+            "type": "boolean",
+            "description": "Master switch to pause all automation for the user."
+        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp indicating when the user profile was created.",
@@ -33,6 +54,7 @@
       "required": [
         "id",
         "email",
+        "onboardingComplete",
         "createdAt",
         "updatedAt"
       ]
